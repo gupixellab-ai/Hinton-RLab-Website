@@ -21,6 +21,7 @@ The Co-Principal Investigators of the project are:
 
 - **Dr. Diganta Kumar Pathak**, Assistant Professor, Department of Computer Science, Birangana Sati Sadhani Rajyik Vishwavidyalaya, Golaghat
 - **Prof. Minakshi Gogoi**, Head, Department of Computer Science, Girijananda Chowdhury University, Guwahati
+- **Mr. Tushar Shukla**, Sci/Eng-"SE", Space Applications Centre, ISRO, Ahmedabad
 
 This project marks an important milestone for the research community and is expected to contribute significantly to intelligent geospatial analysis and AI-based remote sensing applications.
 
