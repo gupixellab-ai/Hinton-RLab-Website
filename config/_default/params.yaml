@@ -1,21 +1,30 @@
 hugoblox:
   footer:
     style: centered
+    copyright:
+    notice: '© {year} PixelLAB, Department of Computer Science, Gauhati University. All rights reserved.'
+    license:
+      enable: false
+      allow_derivatives: false
+      share_alike: false
+      allow_commercial: false
 
-# SEO
+# SEO and Marketing
 
 marketing:
   seo:
     site_type: Organization
     local_business_type: ''
-    org_name: ''
-    description: 'A highly-customizable Hugo research group theme powered by Wowchemy website builder.'
-    twitter: 'GetResearchDev'
+    org_name: 'PixelLAB | Gauhati University'
+    description: 'PixelLAB is a research laboratory at the Department of Computer Science, Gauhati University, focusing on artificial intelligence, deep learning, computer vision, image processing, computational imaging, remote sensing, and interdisciplinary computing research.'
+    twitter: ''
+
   analytics:
     google_analytics: ''
     baidu_tongji: ''
     google_tag_manager: ''
     microsoft_clarity: ''
+
   verification:
     google: ''
     baidu: ''
@@ -46,7 +55,7 @@ footer:
 # Localization
 
 locale:
-  date_format: 'Jan 2, 2006'
+  date_format: 'Jan 2, 2026'
   time_format: '3:04 PM'
   address_format: en-us
 
@@ -63,7 +72,7 @@ features:
   privacy_pack:
     enable: false
   repository:
-    url: 'https://github.com/<username>/<repository>'
+    url: 'https://github.com/hintonresearchlab/hintonresearchlab.github.io'
     content_dir: content
     branch: main
   avatar:

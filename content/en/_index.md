@@ -1,9 +1,29 @@
 ---
 # Leave the homepage title empty to use the site title
-title:
+title: 'Hinton Research LAB – Artificial Intelligence and Computer Vision Research'
 date: 2022-10-24
 type: landing
+description: 'HRL is a research laboratory at Gauhati University advancing artificial intelligence, computer vision, deep learning, computational imaging, remote sensing, and scientific computing through research, innovation, and academic collaboration.'
 
+keywords:
+  - Hinton Research Lab
+  - Gauhati University
+  - Department of Computer Science
+  - Artificial Intelligence
+  - Machine Learning
+  - Deep Learning
+  - Computer Vision
+  - Image Processing
+  - Computational Imaging
+  - Microscopy Image Enhancement
+  - Image Super-Resolution
+  - Remote Sensing
+  - Change Detection
+  - Reinforcement Learning
+  - Scientific Computing
+  - Embedded AI
+  - Assam
+  - Northeast India
 sections:
   - block: hero
     content:

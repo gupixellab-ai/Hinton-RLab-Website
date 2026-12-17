@@ -5,7 +5,17 @@ date: 2024-12-20
 
 image:
 focal_point: 'top'
+categories:
+  - Research
+  - Publications
+links:
+  - name: Paper
+    url: "./paper.pdf"
+    icon_pack: fas
+    icon: file-pdf
 ------------------
+
+## Research Overview
 
 The Department of Computer Science, Gauhati University and Hinton Research Lab, is pleased to announce the presentation of a research paper at the **4th International Conference on Advanced Network Technologies and Intelligent Computing (ANTIC-2024)** held at **Banaras Hindu University (BHU), Varanasi, India**.
 

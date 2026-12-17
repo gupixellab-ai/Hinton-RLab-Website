@@ -3,8 +3,8 @@
 # Hugo Documentation: https://gohugo.io/getting-started/configuration/#all-configuration-settings
 # This file is formatted using YAML syntax - learn more at https://learnxinyminutes.com/docs/yaml/
 
-title: Hinton Research Lab # Website name
-baseURL: 'https://example.com/' # Website URL
+title: Hinton Research Lab | Gauhati University # Website name
+baseURL: 'https://hintonresearchlab.github.io/' # Website URL
 
 ############################
 ## LANGUAGE
@@ -63,5 +63,7 @@ related:
       weight: 50
 security:
   _merge: deep
+  allowContent:
+    - '.*'
 sitemap:
   _merge: deep
