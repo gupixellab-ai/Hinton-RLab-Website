@@ -10,11 +10,11 @@ sections:
       title: 'JOIN US'
       subtitle: '# Prospective Students'
       text: 
-        "- ## **PhD students**:
+        "## **PhD students**
 
-          Thank you for your interest in joining our group! Please directly apply to the CSE department. We will review each application and get back to you if there is a fit.
+          Thank you for your interest in joining our group! Please directly email us. We will review each application and get back to you if there is a fit.
 
-        - ## **Masters/Undergraduates/Visitors**:
+        ## **Masters/Undergraduates/Visitors**
 
           Thank you for your interest in participating in our research. To apply for a research position, please complete this Google form. We will be in touch if there is a match."
     design:
@@ -36,8 +36,8 @@ sections:
     content:
       title: Contact
       text: 
-      email: test@example.org
-      phone: 888 888 88 88
+      email: gu.pixellab@gmail.com
+      phone: +91 8638501570
       address:
         street: Gopinath Bordoloi Nagar
         city: Jalukbari

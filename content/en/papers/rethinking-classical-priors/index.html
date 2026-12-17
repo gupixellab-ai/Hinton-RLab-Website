@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#226f54">
+  <meta name="description" content="A hypothesis-driven analysis of Wiener, Richardson–Lucy and BM3D priors in deep microscopy super-resolution. ICVGIP 2026 paper by Dutta, Chetia and Kalita, Hinton Research Lab.">
+  <meta name="keywords" content="Microscopy super-resolution, classical priors, deconvolution, Wiener, Richardson-Lucy, BM3D, SRCNN, EDSR, ICVGIP 2026">
+  <meta name="citation_title" content="Rethinking Classical Priors in Deep Microscopy Super-Resolution: A Hypothesis-Driven Analysis">
+  <meta name="citation_author" content="Dutta, Debasish">
+  <meta name="citation_author" content="Chetia, Deepjyoti">
+  <meta name="citation_author" content="Kalita, Sanjib Kr.">
+  <meta name="citation_conference_title" content="Indian Conference on Computer Vision, Graphics and Image Processing (ICVGIP 2026)">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Rethinking Classical Priors in Deep Microscopy Super-Resolution">
+  <meta property="og:description" content="Do classical restoration priors always improve microscopy SR? Explore the experiment design, reported results and paper.">
+  <title>Rethinking Classical Priors in Deep Microscopy SR · Hinton Research Lab</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      /* Palette requested for the poster and research materials */
+      --scarlet: #da2c38;
+      --turf: #226f54;
+      --willow: #87c38f;
+      --lemon: #f4f0bb;
+      --coffee: #43291f;
+      --ink: #26352d;
+      --muted: #67746b;
+      --paper: #fbfaf4;
+      --white: #fff;
+      --line: #e6e8db;
+      --green-pale: #eaf4e9;
+      --red-pale: #fff0ef;
+      --shadow: 0 18px 50px rgba(37, 61, 44, 0.08);
+      --radius: 18px;
+      --wrap: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.65; }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: var(--turf); text-underline-offset: 3px; }
+    a:hover { color: var(--scarlet); }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--scarlet); outline-offset: 3px; border-radius: 4px; }
+    ::selection { background: var(--willow); color: var(--coffee); }
+    .container { max-width: var(--wrap); margin: 0 auto; padding: 0 26px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); border: 0; white-space: nowrap; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--turf); text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 850; }
+    .eyebrow::before { content:""; width: 19px; height: 2px; background: var(--scarlet); border-radius: 5px; }
+    .eyebrow.light { color: #e2eecf; }
+    .eyebrow.light::before { background: #f6c1bd; }
+    h1,h2,h3,h4,p { margin-top: 0; }
+    h1,h2,h3 { line-height: 1.19; letter-spacing: -.028em; }
+    h1 { font-size: clamp(2.6rem, 4.5vw, 4.3rem); letter-spacing: -.048em; }
+    h2 { font-size: clamp(1.9rem, 3.05vw, 2.65rem); color: var(--coffee); margin-bottom: 16px; }
+    h3 { font-size: 1.17rem; color: var(--coffee); }
+    p { margin-bottom: 16px; }
+    .section { padding: 92px 0; }
+    .section.tint { background: #f4f7ec; border-top: 1px solid #eaf0e6; border-bottom: 1px solid #eaf0e6; }
+    .section-head { max-width: 780px; margin-bottom: 32px; }
+    .section-head p { color: var(--muted); font-size: 1.06rem; }
+    .section-head .eyebrow { margin-bottom: 13px; }
+    .section-kicker { color: var(--muted); font-size: .93rem; }
+
+    /* Masthead & navigation */
+    .topline { background: var(--coffee); color: #f5ebdb; font-size: .75rem; font-weight: 700; letter-spacing: .055em; }
+    .topline .container { display: flex; justify-content: space-between; gap: 18px; padding-top: 8px; padding-bottom: 8px; }
+    .topline span:last-child { color: #c2d3bc; }
+    .site-header { position: sticky; top: 0; z-index: 60; background: rgba(251,250,244,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(13px); }
+    .header-inner { min-height: 73px; display: flex; justify-content: space-between; align-items: center; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--coffee); flex: 0 0 auto; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--turf); color: #fff; font-family: Georgia,serif; font-weight: 800; font-size: 1.25rem; box-shadow: 4px 4px 0 var(--willow); }
+    .brand-name { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+    .brand-name b { font-size: .9rem; }
+    .brand-name small { font-size: .69rem; color: var(--muted); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: clamp(12px, 2vw, 25px); }
+    .nav-links a { text-decoration: none; color: #526057; font-size: .84rem; font-weight: 700; }
+    .nav-links a:hover { color: var(--turf); }
+    .nav-links .nav-cta { background: var(--turf); color: #fff; padding: 10px 17px; border-radius: 8px; white-space: nowrap; }
+    .nav-links .nav-cta:hover { color: #fff; background: #18553e; }
+
+    /* Hero */
+    .hero { color: white; background: var(--coffee); position: relative; overflow: hidden; }
+    .hero::before { content: ""; position:absolute; inset:0; pointer-events:none; background: radial-gradient(ellipse at 88% 10%, rgba(135,195,143,.22),transparent 38%), radial-gradient(ellipse at 6% 80%,rgba(34,111,84,.6), transparent 51%), radial-gradient(ellipse at 62% 85%, rgba(218,44,56,.10),transparent 37%); }
+    .hero::after { content: ""; position:absolute; top:0; right: 0; width: 38%; height: 100%; opacity: .11; background-image: radial-gradient(#c7e2ca 1px,transparent 1px); background-size: 23px 23px; pointer-events:none; }
+    .hero-inner { display:grid; grid-template-columns: 1.1fr .85fr; align-items: center; gap: clamp(35px, 5vw, 84px); padding-top: clamp(64px, 7vw, 102px); padding-bottom: clamp(72px, 7vw, 106px); position: relative; z-index: 1; }
+    .hero h1 { color: #fffdfa; margin: 19px 0 22px; max-width: 750px; }
+    .hero h1 em { display:block; font-style:normal; color: #9bd3a1; }
+    .hero-desc { color: #e3e5d9; font-size: 1.09rem; line-height: 1.75; max-width: 640px; margin-bottom: 28px; }
+    .hero-tagline { color: #e9c6bd; font-weight: 750; margin-bottom: 12px; letter-spacing: .015em; }
+    .authors { font-size: .88rem; color: #e2e7de; margin-bottom: 8px; line-height: 1.8; }
+    .authors a { color: #f2f7e7; text-decoration-color: #88ad91; text-decoration-thickness: 1px; }
+    .affiliation { color: #c6d3c5; font-size: .87rem; }
+    .hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap: 12px; margin-top: 28px; }
+    .btn { display: inline-flex; gap:9px; align-items:center; justify-content:center; padding: 12px 18px; border: 1px solid transparent; border-radius: 9px; text-decoration:none; font-weight:800; font-size:.88rem; line-height:1.3; transition:transform .16s ease,background .16s ease,border-color .16s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color:var(--coffee); background: var(--lemon); }
+    .btn-primary:hover { color:var(--coffee); background:#fff7cd; }
+    .btn-outline { color:white; border-color:rgba(255,255,255,.38); background:rgba(255,255,255,.05); }
+    .btn-outline:hover { color:white; background:rgba(255,255,255,.12); border-color:#d1e5d0; }
+    .btn-green { color:white; background:var(--turf); }
+    .btn-green:hover { color:white; background:#19533f; }
+    .hero-canvas { position:relative; min-width:0; }
+    .frame-wrap { border: 1px solid rgba(218,245,220,.26); background:rgba(246,255,242,.055); border-radius:24px; padding:15px; box-shadow: 0 24px 55px rgba(0,0,0,.24); transform:rotate(1deg); }
+    .mic-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .micro-panel { border:1px solid rgba(255,255,255,.15); border-radius:12px; overflow:hidden; background:#111; }
+    .micro-panel img { width:100%; height:clamp(200px, 22vw, 292px); object-fit:cover; object-position:center; }
+    .micro-panel label { display:block; font-size:.68rem; text-transform:uppercase; font-weight:800; letter-spacing:.08em; background:#faf8ed; color:var(--coffee); padding:10px 12px; }
+    .micro-panel:last-child label { background: var(--willow); }
+    .hero-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; color:#d1decf; font-size:.7rem; letter-spacing:.04em; }
+    .study-stamp { position:absolute; right:-15px; top:-18px; background:var(--scarlet); border-radius:50%; width:89px; height:89px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; box-shadow:0 12px 20px rgba(0,0,0,.22); transform:rotate(11deg); }
+    .study-stamp strong { font-size:1.08rem; line-height:1.1; }
+    .study-stamp span { font-size:.62rem; line-height:1.35; text-transform:uppercase; font-weight:750; }
+
+    /* Metric highlights */
+    .stats-strip { position:relative; z-index:2; margin-top:-34px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0; padding:22px 14px; background:white; border:1px solid var(--line); border-radius:17px; box-shadow:var(--shadow); }
+    .stat { padding:9px 20px; border-right:1px solid var(--line); }
+    .stat:last-child { border-right:0; }
+    .stat span { display:block; font-size:.71rem; text-transform:uppercase; color:var(--muted); font-weight:800; letter-spacing:.09em; }
+    .stat strong { display:block; font-size:1.55rem; color:var(--coffee); line-height:1.55; }
+    .stat small { display:block; color:#707c72; font-size:.8rem; }
+    .stat strong i { font-style:normal; color:var(--turf); }
+
+    /* Shared components */
+    .card { border:1px solid var(--line); border-radius:var(--radius); background:#fff; box-shadow:0 8px 22px rgba(31,55,43,.035); }
+    .card-pad { padding:26px; }
+    .split { display:grid; grid-template-columns:1.1fr .9fr; gap:42px; align-items:start; }
+    .lead { font-size:1.13rem; line-height:1.8; }
+    .prose p { color:#516057; }
+    .prose strong { color:var(--coffee); }
+    .quote { border-radius:17px; border:1px solid #bbd5b9; background:linear-gradient(135deg,#e9f2e3,#f9f9ee); padding:32px; position:relative; overflow:hidden; }
+    .quote::after { content:'“'; position:absolute; right:22px; top:-23px; font-family:Georgia,serif; font-size:10rem; color:#9bc898; opacity:.45; line-height:1; }
+    .quote .quote-caption { text-transform:uppercase; letter-spacing:.12em; font-size:.73rem; font-weight:850; color:var(--turf); }
+    .quote blockquote { position:relative; z-index:1; font-size:1.4rem; line-height:1.55; font-family:Georgia, 'Times New Roman',serif; color:var(--coffee); margin:18px 0 25px; }
+    .quote p { position:relative; z-index:1; margin:0; color:#526657; font-size:.93rem; }
+    .tag-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+    .tag { border:1px solid #dbe6d5; background:#f9fcf7; color:#315c43; padding:5px 11px; border-radius:100px; font-size:.72rem; font-weight:750; }
+    .tag.rose { color:#9d2636; border-color:#f0c4c4; background:#fff7f5; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+    .kicker-number { display:inline-grid; place-items:center; width:35px; height:35px; border-radius:9px; margin-bottom:16px; font-size:.77rem; font-weight:800; color:var(--turf); background:#deeddb; }
+    .method-icon { font-size:1.8rem; color:var(--scarlet); font-family:Georgia,serif; }
+    .method-card p { color:#647267; font-size:.91rem; margin-bottom:10px; }
+    .method-card .formula { font-size:.81rem; background:#f7f8f2; border:1px solid var(--line); border-radius:9px; padding:10px; line-height:1.55; color:#465a4b; overflow-wrap:anywhere; }
+    .method-card .small { font-size:.78rem; color:var(--muted); margin-top:10px; }
+    .flow-stack { margin-top:24px; display:grid; grid-template-columns:repeat(3,1fr); gap:13px; }
+    .flow-card { border:1px solid #dfe8dc; border-radius:13px; background:white; padding:24px; position:relative; }
+    .flow-card:nth-child(2) { border-top:4px solid var(--willow); }
+    .flow-card:nth-child(3) { border-top:4px solid var(--scarlet); }
+    .flow-card:nth-child(1) { border-top:4px solid var(--turf); }
+    .flow-card .mode { font-size:.67rem; text-transform:uppercase; letter-spacing:.13em; color:var(--turf); font-weight:850; }
+    .flow-card h3 { margin:6px 0 10px; }
+    .flow-card p { color:var(--muted); font-size:.84rem; }
+    .flow-chain { display:flex; gap:7px; flex-wrap:wrap; align-items:center; padding-top:11px; font-size:.74rem; font-weight:800; line-height:1.6; }
+    .flow-chain .block { color:var(--coffee); padding:5px 8px; background:#f4f7ed; border:1px solid #e1e8d6; border-radius:5px; }
+    .flow-chain .block.prior { background:#fbecea; border-color:#edcecb; }
+    .flow-chain .arrow { color:var(--scarlet); }
+    .figure-frame { border:1px solid #e5e7db; padding:20px; border-radius:15px; background:white; }
+    .figure-frame img { width:100%; max-height:370px; object-fit:contain; }
+    .fig-note { font-size:.78rem; color:var(--muted); margin:12px 2px 0; }
+    .architecture-wrap { margin-top:23px; display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+    .architecture-wrap figure { margin:0; }
+    .architecture-wrap img { width:100%; height:112px; object-fit:contain; }
+    .architecture-wrap figcaption { font-weight:750; color:var(--coffee); font-size:.79rem; margin-top:12px; }
+    .detail-list { list-style:none; padding:0; margin:0; }
+    .detail-list li { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:.88rem; }
+    .detail-list li:last-child { border-bottom:0; }
+    .detail-list span { color:var(--muted); }
+    .detail-list strong { text-align:right; color:var(--coffee); }
+    .note { background:var(--lemon); border-left:4px solid var(--turf); padding:18px 20px; border-radius:0 9px 9px 0; font-size:.87rem; color:#615840; }
+
+    /* Results */
+    .result-highlights { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:26px 0 34px; }
+    .result-highlight { background:#fff; border:1px solid var(--line); padding:22px; border-radius:14px; }
+    .result-highlight .legend { color:var(--muted); font-weight:780; text-transform:uppercase; font-size:.72rem; letter-spacing:.055em; }
+    .result-highlight b { display:block; font-size:1.75rem; letter-spacing:-.04em; line-height:1.3; margin:10px 0; }
+    .result-highlight p { color:#627166; font-size:.83rem; margin:0; }
+    .positive { color:var(--turf)!important; }
+    .negative { color:#bd2435!important; }
+    .chart-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:27px; }
+    .chart-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:15px; margin-bottom:20px; }
+    .chart-header h3 { margin:0 0 6px; }
+    .chart-header p { margin:0; font-size:.82rem; color:var(--muted); }
+    .segmented { display:inline-flex; border:1px solid #c8dfc4; padding:4px; border-radius:9px; background:#f2f7ee; gap:4px; }
+    .segmented button { font-size:.8rem; font-weight:800; padding:7px 13px; border:0; color:#486353; background:transparent; border-radius:6px; }
+    .segmented button[aria-pressed="true"] { color:#fff; background:var(--turf); }
+    .delta-chart { padding:10px 0 2px; }
+    .chart-axis-labels { display:grid; grid-template-columns:180px 1fr 77px; gap:12px; margin:0 0 10px; color:var(--muted); font-size:.65rem; text-transform:uppercase; letter-spacing:.08em; font-weight:850; }
+    .axis-range { display:flex; justify-content:space-between; }
+    .delta-row { display:grid; grid-template-columns:180px 1fr 77px; gap:12px; align-items:center; min-height:37px; margin-bottom:4px; }
+    .delta-name { font-size:.74rem; color:#405448; font-weight:730; }
+    .delta-name small { font-weight:600; font-size:.7rem; color:#7b887a; }
+    .delta-track { height:20px; position:relative; background:linear-gradient(90deg, #fff1ef 0%,#fff7f5 49.5%,#eef5eb 50.5%,#eef8ef 100%); border-radius:4px; }
+    .delta-track::after { content:""; width:2px; height:100%; background:#97a699; position:absolute; top:0; left:50%; }
+    .delta-bar { position:absolute; top:4px; height:12px; min-width:2px; border-radius:3px; z-index:1; }
+    .delta-bar.pos { left:50%; background:var(--turf); }
+    .delta-bar.neg { right:50%; background:var(--scarlet); }
+    .delta-val { text-align:right; font-size:.78rem; font-variant-numeric:tabular-nums; font-weight:850; }
+    .delta-row.break-above { border-top:1px dashed #dce8d7; margin-top:13px; padding-top:15px; }
+    .small-print { font-size:.78rem; color:var(--muted); }
+    .table-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; margin-top:24px; }
+    .table-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:13px; margin-bottom:13px; }
+    .table-head h3 { margin:0; }
+    .table-wrap { width:100%; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.82rem; font-variant-numeric:tabular-nums; }
+    th { background:#ecf3e9; color:#2b5741; text-transform:uppercase; letter-spacing:.065em; font-size:.69rem; text-align:left; white-space:nowrap; padding:12px 14px; }
+    td { padding:12px 14px; border-bottom:1px solid #e9ede3; white-space:nowrap; }
+    tr:last-child td { border-bottom:none; }
+    tbody tr:hover td { background:#fbfcf8; }
+    td.numeric { text-align:right; }
+    th.numeric { text-align:right; }
+    tbody tr[data-strategy="learnable"] td:first-child { color:#9e3440; font-weight:800; }
+    tbody tr[data-strategy="fixed"] td:first-child { color:var(--turf); font-weight:800; }
+    .baseline-table { margin: 0 0 12px; }
+    .table-switcher { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .filter-btn { background:#fff; border:1px solid #dce6d9; border-radius:50px; padding:6px 13px; font-size:.75rem; color:#64766b; font-weight:790; }
+    .filter-btn[aria-pressed="true"] { background:var(--turf); border-color:var(--turf); color:#fff; }
+    .boxplot { margin-top:25px; }
+    .boxplot img { width:100%; max-width:970px; margin:auto; background:#fff; }
+
+    /* Gallery, discussion, resources */
+    .gallery { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+    .gallery-card { background:#fff; border-radius:15px; border:1px solid var(--line); padding:17px; }
+    .gallery-pair { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .gallery-pair a { background:#10120f; overflow:hidden; border-radius:8px; position:relative; aspect-ratio:1/1; display:block; }
+    .gallery-pair a img { height:100%; width:100%; object-fit:cover; transition:transform .2s ease; }
+    .gallery-pair a:hover img { transform:scale(1.04); }
+    .gallery-card h3 { margin:16px 0 5px; font-size:1rem; }
+    .gallery-card p { margin:0; color:var(--muted); font-size:.78rem; }
+    .insights { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .insight { padding:24px; background:white; border-radius:14px; border:1px solid var(--line); }
+    .insight .icon { font-size:1.7rem; color:var(--scarlet); font-family:Georgia,serif; }
+    .insight h3 { margin:7px 0 9px; }
+    .insight p { color:var(--muted); font-size:.85rem; margin:0; }
+    .limitations { margin-top:22px; padding:23px 26px; border:1px solid #e4dfcc; border-radius:13px; background:#fffcf1; }
+    .limitations h3 { font-size:.97rem; }
+    .limitations p { font-size:.86rem; color:#72695a; margin:0; }
+    .resource-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; }
+    .resource { padding:24px; display:flex; flex-direction:column; align-items:flex-start; min-height:185px; }
+    .resource .resource-type { text-transform:uppercase; color:var(--turf); font-weight:850; letter-spacing:.12em; font-size:.68rem; }
+    .resource h3 { margin:13px 0 7px; }
+    .resource p { color:var(--muted); font-size:.82rem; flex:1; }
+    .resource a { font-weight:850; font-size:.84rem; text-decoration:none; border-bottom:1px solid currentColor; }
+    .resource.pending { background:#fdfcf6; border-style:dashed; }
+    .resource.pending .resource-type { color:#9b7d51; }
+    .citation-card { padding:27px; margin-top:27px; border:1px solid #d5e3d1; border-radius:15px; background:#f3f7ee; }
+    .citation-header { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+    .citation-header h3 { margin:0; }
+    .copy-btn { padding:8px 14px; border:1px solid #b6cfb2; border-radius:7px; background:white; color:var(--turf); font-size:.76rem; font-weight:850; }
+    .copy-btn:hover { background:#e3efe1; }
+    pre { background:#26352d; color:#e7f1e5; padding:22px; border-radius:10px; overflow-x:auto; font-size:.76rem; line-height:1.65; margin-bottom:8px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    details { background:#fff; border:1px solid var(--line); border-radius:11px; padding:17px 21px; }
+    details summary { font-weight:850; color:var(--coffee); cursor:pointer; font-size:.88rem; }
+    details p { color:#617063; font-size:.85rem; margin:11px 0 0; }
+    .site-footer { padding:48px 0 26px; background:var(--coffee); color:#e4e7df; }
+    .footer-grid { display:grid; grid-template-columns:1.3fr 1fr; gap:40px; }
+    .site-footer h2 { color:#fff; font-size:1.5rem; }
+    .site-footer p { color:#cccec6; font-size:.87rem; }
+    .site-footer a { color:#d8edce; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:14px 20px; margin-top:17px; }
+    .footer-bottom { border-top:1px solid #71584c; margin-top:34px; padding-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; color:#b5b6ae; font-size:.76rem; }
+    .scroll-top { text-decoration:none; font-weight:800; }
+
+    @media(max-width:1000px) {
+      .hero-inner { grid-template-columns:1fr .8fr; }
+      .nav-links { gap:12px; }
+      .nav-links a { font-size:.76rem; }
+      .delta-row,.chart-axis-labels { grid-template-columns:155px 1fr 65px; }
+    }
+    @media(max-width:800px) {
+      .topline span:last-child { display:none; }
+      .header-inner { align-items:flex-start; padding-top:12px; padding-bottom:10px; flex-wrap:wrap; }
+      .nav-links { width:100%; overflow-x:auto; padding:7px 0 5px; scrollbar-width:thin; gap:20px; }
+      .nav-links a { white-space:nowrap; }
+      .hero-inner { grid-template-columns:1fr; }
+      .hero-canvas { max-width:580px; margin:auto; width:100%; }
+      .hero h1 { max-width:680px; }
+      .stats-grid { grid-template-columns:repeat(2,1fr); }
+      .stat:nth-child(2) { border-right:none; }
+      .stat:nth-child(1),.stat:nth-child(2) { border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:11px; }
+      .split { grid-template-columns:1fr; }
+      .grid3,.flow-stack,.result-highlights,.insights,.resource-grid { grid-template-columns:1fr 1fr; }
+      .grid3 .card:last-child { grid-column:1 / -1; }
+      .resource:last-child { grid-column:1 / -1; }
+    }
+    @media(max-width:560px) {
+      .container { padding:0 17px; }
+      .section { padding:62px 0; }
+      .topline { font-size:.66rem; }
+      .hero-inner { padding-top:55px; padding-bottom:78px; }
+      .hero h1 { font-size:clamp(2.25rem,9vw,3.2rem); }
+      .hero-desc { font-size:1rem; }
+      .hero-actions .btn { width:100%; }
+      .hero-canvas { max-width:440px; }
+      .micro-panel img { height:200px; }
+      .study-stamp { width:72px; height:72px; right:-7px; top:-16px; }
+      .stats-strip { margin-top:-33px; }
+      .stat { padding:8px 11px; }
+      .stat strong { font-size:1.3rem; }
+      .stats-grid { padding:12px 8px; }
+      .grid3,.grid2,.flow-stack,.architecture-wrap,.result-highlights,.insights,.gallery,.resource-grid,.faq-grid { grid-template-columns:1fr; }
+      .grid3 .card:last-child,.resource:last-child { grid-column:auto; }
+      .card-pad,.quote,.chart-card,.citation-card { padding:21px; }
+      .delta-row,.chart-axis-labels { grid-template-columns:105px 1fr 51px; gap:7px; }
+      .delta-name { font-size:.67rem; }
+      .delta-name small { font-size:.61rem; }
+      .delta-val { font-size:.68rem; }
+      .chart-axis-labels { font-size:.56rem; }
+      .footer-grid { grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { transition:none!important; animation:none!important; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "name": "Rethinking Classical Priors in Deep Microscopy Super-Resolution: A Hypothesis-Driven Analysis",
+    "author": [
+      {"@type":"Person","name":"Debasish Dutta","sameAs":"https://orcid.org/0000-0003-0315-3873"},
+      {"@type":"Person","name":"Deepjyoti Chetia","sameAs":"https://orcid.org/0009-0004-7632-3700"},
+      {"@type":"Person","name":"Sanjib Kr. Kalita","sameAs":"https://orcid.org/0000-0002-0576-3010"}
+    ],
+    "description":"A controlled empirical study of fixed and learnable classical restoration priors in confocal microscopy super-resolution, using SRCNN and EDSR at x2 and x4.",
+    "keywords":"microscopy, super-resolution, Wiener deconvolution, Richardson-Lucy, BM3D, deep learning",
+    "publisher": {"@type":"Organization","name":"Hinton Research Lab"}
+  }
+  </script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to main content</a>
+  <div class="topline"><div class="container"><span>RESEARCH PAPER / ICVGIP 2026 / PAPER #306</span><span>Poster Session II · 23 December 2026 · 16:00–17:30 IST</span></div></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://hintonresearchlab.github.io/" aria-label="Hinton Research Lab homepage">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span class="brand-name"><b>Hinton Research Lab</b><small>Research spotlight / 2026</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Page navigation">
+        <a href="#overview">Overview</a><a href="#methods">Methods</a><a href="#results">Results</a><a href="#images">Visuals</a><a href="#resources">Paper &amp; code</a>
+        <a href="paper.pdf" class="nav-cta" target="_blank" rel="noopener">Read PDF ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="paper-title">
+      <div class="container hero-inner">
+        <div>
+          <div class="eyebrow light">Accepted at ICVGIP 2026</div>
+          <h1 id="paper-title">Rethinking Classical Priors <em>in Deep Microscopy Super-Resolution</em></h1>
+          <p class="hero-tagline">A Hypothesis-Driven Analysis</p>
+          <p class="hero-desc">When do classical restoration methods help a neural network reconstruct microscopy images—and when do they get in the way? A controlled study of fixed and learnable priors across two architectures and two upscaling factors.</p>
+          <p class="authors">
+            <a href="https://orcid.org/0000-0003-0315-3873" target="_blank" rel="noopener">Debasish Dutta ↗</a> ·
+            <a href="https://orcid.org/0009-0004-7632-3700" target="_blank" rel="noopener">Deepjyoti Chetia ↗</a> ·
+            <a href="https://orcid.org/0000-0002-0576-3010" target="_blank" rel="noopener">Sanjib Kr. Kalita ↗</a>
+          </p>
+          <p class="affiliation">Department of Computer Science, Gauhati University · Hinton Research Lab, India</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="paper.pdf" target="_blank" rel="noopener">↗ &nbsp;Read full paper (PDF)</a>
+            <a class="btn btn-outline" href="https://github.com/hintonresearchlab/301_2_Microscopy" target="_blank" rel="noopener">⌁ &nbsp;View code repository</a>
+          </div>
+        </div>
+        <div class="hero-canvas" aria-label="Representative microscopy reconstructions from the paper">
+          <div class="frame-wrap">
+            <div class="mic-grid">
+              <div class="micro-panel"><img src="assets/qual-edsr-rl-a.png" alt="Baseline EDSR microscopy image, representative paper visual" fetchpriority="high"><label>Baseline · EDSR</label></div>
+              <div class="micro-panel"><img src="assets/qual-edsr-rl-b.png" alt="Learnable Richardson–Lucy plus EDSR, representative paper visual" fetchpriority="high"><label>Learnable RL · EDSR</label></div>
+            </div>
+            <div class="hero-foot"><span>Representative comparison from Fig. 3(g–h)</span><span>Confocal fluorescence</span></div>
+          </div>
+          <div class="study-stamp"><strong>×2 / ×4</strong><span>SR scales</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container stats-strip" aria-label="Study at a glance">
+      <div class="stats-grid">
+        <div class="stat"><span>Backbones</span><strong>02</strong><small>SRCNN · EDSR</small></div>
+        <div class="stat"><span>Classical methods</span><strong>03</strong><small>Wiener · RL · BM3D</small></div>
+        <div class="stat"><span>Strategies</span><strong>03</strong><small>Baseline · fixed · learnable</small></div>
+        <div class="stat"><span>Upscaling</span><strong><i>×2</i> / <i>×4</i></strong><small>Paired confocal images</small></div>
+      </div>
+    </div>
+
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-head"><div class="eyebrow">01 / The question</div><h2>Physics knows the optics. Does that make every hybrid model better?</h2><p>Established deconvolution and denoising methods offer interpretable assumptions about blur and noise. But those assumptions may not align with the data a neural SR model actually sees.</p></div>
+        <div class="split">
+          <div class="prose">
+            <p class="lead">Super-resolution seeks to reconstruct spatial detail from lower-resolution images, an especially important goal for fluorescence microscopy where optics, photon statistics and sensor noise constrain image quality.</p>
+            <p><strong>Why classical priors?</strong> Wiener deconvolution, Richardson–Lucy deconvolution and BM3D denoising each encode a different restoration principle. Coupling them with a neural network appears attractive: ideally, the prior handles known degradation while the network learns the remaining complex mapping.</p>
+            <p><strong>Why test the assumption?</strong> An imperfect point-spread function (PSF), aggressive denoising, or a prior that conflicts with learned feature representations can reduce the information available to a network. This study asks whether positive gains are consistent, rather than assuming that an additional restoration module must help.</p>
+            <div class="tag-list"><span class="tag">Confocal microscopy</span><span class="tag">Classical priors</span><span class="tag">Image restoration</span><span class="tag">Deep SR</span><span class="tag rose">Hypothesis-driven evaluation</span></div>
+          </div>
+          <aside class="quote">
+            <div class="quote-caption">Hypothesis under test</div>
+            <blockquote>“Incorporating physics-informed priors, either as preprocessing modules or learnable layers, improves structural performance in fluorescence microscopy super-resolution.”</blockquote>
+            <p><strong>Observed outcome:</strong> The hypothesis does not hold universally across the tested methods, models and scales. The study finds both improvements and degradations.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="methods" class="section tint">
+      <div class="container">
+        <div class="section-head"><div class="eyebrow">02 / Methodology</div><h2>Same reconstruction task. Different ways to introduce a prior.</h2><p>The study uses two representative deep SR backbones: SRCNN operates after image upsampling, while EDSR performs most feature processing before its learned upsampling stage.</p></div>
+        <div class="flow-stack" aria-label="Three experimental paths">
+          <article class="flow-card"><div class="mode">Path A · reference</div><h3>Deep SR baseline</h3><p>Train the backbone on low-resolution/high-resolution microscopy pairs without a classical enhancement module.</p><div class="flow-chain"><span class="block">LR image</span><span class="arrow">→</span><span class="block">SR network</span><span class="arrow">→</span><span class="block">SR output</span></div></article>
+          <article class="flow-card"><div class="mode">Path B · fixed</div><h3>Classical preprocessing</h3><p>Apply Wiener, RL or BM3D before the network. The operator is fixed rather than jointly optimized during SR training.</p><div class="flow-chain"><span class="block">LR image</span><span class="arrow">→</span><span class="block prior">Fixed prior</span><span class="arrow">→</span><span class="block">SR network</span></div></article>
+          <article class="flow-card"><div class="mode">Path C · trainable</div><h3>Learnable classical layer</h3><p>Embed differentiable Wiener or unrolled RL modules within the SR pipeline so their parameters can be optimized with the network.</p><div class="flow-chain"><span class="block">LR / features</span><span class="arrow">→</span><span class="block prior">Learnable prior</span><span class="arrow">→</span><span class="block">SR output</span></div></article>
+        </div>
+        <div class="grid2" style="margin-top:25px">
+          <div class="figure-frame"><img loading="lazy" src="assets/experiment-pipeline.png" alt="Experiment pipeline in the manuscript: LR input, classical prior preprocessing, SRCNN or EDSR, SR output and PSNR/SSIM evaluation"><p class="fig-note"><strong>Figure:</strong> Original experimental pipeline from the manuscript. The learnable pathway is examined separately in the study.</p></div>
+          <div class="figure-frame"><h3>How the two backbones differ</h3><div class="architecture-wrap"><figure><img loading="lazy" src="assets/architecture-srcnn.png" alt="SRCNN pre-upsampling architecture"><figcaption>SRCNN · pre-upsampling</figcaption></figure><figure><img loading="lazy" src="assets/architecture-edsr.png" alt="EDSR post-upsampling architecture"><figcaption>EDSR · post-upsampling</figcaption></figure></div><p class="fig-note">Paper architecture illustrations. With SRCNN, the learnable restoration layer precedes convolution; with EDSR, it is inserted after residual feature extraction and before upsampling.</p></div>
+        </div>
+
+        <div style="margin-top:58px" class="section-head"><div class="eyebrow">The classical operators</div><h2>Three different ideas about restoring degraded images</h2></div>
+        <div class="grid3">
+          <article class="card card-pad method-card"><div class="kicker-number">01</div><h3>Wiener deconvolution</h3><p>A regularized inverse filter that trades off recovery of blurred frequencies against noise amplification. Its usefulness depends on how well the degradation and regularization terms match the data.</p><div class="formula" aria-label="Wiener estimate">Frequency-domain restoration: H* / (|H|² + regularization) × Y</div><div class="small">Evaluated as both fixed preprocessing and a differentiable layer with a learnable PSF/regularization term.</div></article>
+          <article class="card card-pad method-card"><div class="kicker-number">02</div><h3>Richardson–Lucy (RL)</h3><p>Iterative deconvolution derived from a Poisson observation model. Repeated correction steps can restore blur but may also emphasize noise or artifacts when their assumptions are mismatched.</p><div class="formula" aria-label="Richardson Lucy iterative update">x(k+1) = x(k) × [hᵀ ∗ (y / (h ∗ x(k) + ε))]</div><div class="small">Tested as fixed restoration and as an unrolled differentiable restoration block.</div></article>
+          <article class="card card-pad method-card"><div class="kicker-number">03</div><h3>BM3D denoising</h3><p>Groups similar image patches and collaboratively filters them in a transform domain. It is effective for noise suppression but can erase subtle high-frequency structures.</p><div class="formula">Patch matching → collaborative 3D filtering → aggregation</div><div class="small">Evaluated as <strong>fixed preprocessing only</strong>; no trainable BM3D variant is reported.</div></article>
+        </div>
+
+        <div class="grid2" style="margin-top:25px; align-items:start">
+          <article class="card card-pad"><h3>Data and evaluation protocol</h3><ul class="detail-list"><li><span>Dataset</span><strong>SR-CACO-2</strong></li><li><span>Image modality</span><strong>Confocal fluorescence</strong></li><li><span>Paired resolution factors</span><strong>×2 and ×4</strong></li><li><span>Deconvolution PSF</span><strong>Gaussian, 7×7, σ = 0.69</strong></li><li><span>BM3D noise parameter</span><strong>σ = 0.05</strong></li><li><span>Patch / intensity range</span><strong>64×64; [0, 1]</strong></li><li><span>Evaluation</span><strong>PSNR, SSIM, visual comparison</strong></li></ul></article>
+          <article class="card card-pad"><h3>How to interpret the training design</h3><p>The fixed setting tests whether an externally restored input makes neural SR easier. The learnable setting instead permits restoration parameters to co-adapt with network parameters.</p><p>For trainable Wiener/RL integration, the methodology describes joint optimization involving reconstruction and prior-related terms. The supplementary training configuration reports Adam optimization, 100 epochs and an L1 reconstruction loss.</p><div class="note"><strong>Scope:</strong> This is a controlled comparison of the reported configurations, not an evaluation of every prior, every SR architecture or every microscopy modality.</div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="section">
+      <div class="container">
+        <div class="section-head"><div class="eyebrow">03 / Quantitative evidence</div><h2>Adding a prior can help. It can also measurably hurt.</h2><p>Changes below are calculated relative to the corresponding <em>same-backbone, same-scale</em> baseline. Positive ΔPSNR / ΔSSIM means higher reported values; negative means lower.</p></div>
+        <div class="result-highlights">
+          <div class="result-highlight"><div class="legend">Learnable RL · EDSR · ×4</div><b class="positive">+0.2468 dB</b><p>Improvement in PSNR, accompanied by +0.0228 SSIM.</p></div>
+          <div class="result-highlight"><div class="legend">Learnable RL · SRCNN · ×4</div><b class="negative">−0.4331 dB</b><p>Same prior family and scale, but a different backbone—and a negative result.</p></div>
+          <div class="result-highlight"><div class="legend">Fixed BM3D · SRCNN · ×4</div><b class="negative">−0.4807 dB</b><p>Largest reported PSNR reduction among these configurations.</p></div>
+        </div>
+        <article class="chart-card">
+          <div class="chart-header"><div><h3>Change in PSNR relative to baseline</h3><p>Each bar is one backbone × prior configuration. Zero is no change.</p></div><div class="segmented" role="group" aria-label="Select super-resolution scale"><button type="button" class="scale-btn" data-scale="x2" aria-pressed="false">×2</button><button type="button" class="scale-btn" data-scale="x4" aria-pressed="true">×4</button></div></div>
+          <div class="delta-chart" id="delta-chart" role="img" aria-label="Horizontal diverging bars showing PSNR changes by experimental configuration at selected scale"></div>
+          <p class="small-print">All values are configuration-level mean differences from the paper, <strong>not</strong> per-image uncertainty intervals or statistical significance estimates. Use the table below for exact values.</p>
+        </article>
+        <div class="grid2" style="margin-top:24px; align-items:start">
+          <div class="table-card" style="margin:0"><h3>Baseline scores</h3><div class="table-wrap"><table class="baseline-table"><caption class="sr-only">Baseline PSNR and SSIM for SRCNN and EDSR</caption><thead><tr><th>Model</th><th class="numeric">×2 PSNR</th><th class="numeric">×2 SSIM</th><th class="numeric">×4 PSNR</th><th class="numeric">×4 SSIM</th></tr></thead><tbody><tr><td>SRCNN</td><td class="numeric">32.2483</td><td class="numeric">0.8851</td><td class="numeric">32.5729</td><td class="numeric">0.8862</td></tr><tr><td>EDSR</td><td class="numeric">32.2636</td><td class="numeric">0.8847</td><td class="numeric">32.1330</td><td class="numeric">0.8647</td></tr></tbody></table></div><p class="small-print">Mean PSNR in dB; mean SSIM is unitless. Reported values from the accepted manuscript.</p></div>
+          <div class="card card-pad"><h3>Why two metrics?</h3><p>PSNR describes pixel-wise reconstruction error, whereas SSIM emphasizes structural similarity. They do not always move in the same direction.</p><p><strong>Example:</strong> EDSR + fixed BM3D at ×4 yields <span class="negative"><strong>−0.1607 dB PSNR</strong></span> but <span class="positive"><strong>+0.0116 SSIM</strong></span>. Evaluating only one metric could obscure this disagreement.</p></div>
+        </div>
+        <div class="table-card">
+          <div class="table-head"><div><h3>All prior integration results</h3><p class="small-print" style="margin:5px 0 0">ΔPSNR (dB) and ΔSSIM, both relative to the matching baseline.</p></div><div class="table-switcher" role="group" aria-label="Filter by integration strategy"><button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button><button type="button" class="filter-btn" data-filter="fixed" aria-pressed="false">Fixed</button><button type="button" class="filter-btn" data-filter="learnable" aria-pressed="false">Learnable</button></div></div>
+          <div class="table-wrap"><table id="result-table"><caption class="sr-only">Complete fixed and learnable prior results at x2 and x4</caption><thead><tr><th>Strategy</th><th>Backbone</th><th>Prior</th><th class="numeric">×2 ΔPSNR</th><th class="numeric">×2 ΔSSIM</th><th class="numeric">×4 ΔPSNR</th><th class="numeric">×4 ΔSSIM</th></tr></thead><tbody>
+            <tr data-strategy="fixed"><td>Fixed</td><td>SRCNN</td><td>Wiener</td><td class="numeric positive">+0.1968</td><td class="numeric negative">−0.0022</td><td class="numeric positive">+0.0366</td><td class="numeric">0.0000</td></tr>
+            <tr data-strategy="fixed"><td>Fixed</td><td>SRCNN</td><td>RL</td><td class="numeric positive">+0.2725</td><td class="numeric positive">+0.0013</td><td class="numeric positive">+0.0713</td><td class="numeric negative">−0.0013</td></tr>
+            <tr data-strategy="fixed"><td>Fixed</td><td>SRCNN</td><td>BM3D</td><td class="numeric positive">+0.2599</td><td class="numeric positive">+0.0026</td><td class="numeric negative">−0.4807</td><td class="numeric negative">−0.0086</td></tr>
+            <tr data-strategy="fixed"><td>Fixed</td><td>EDSR</td><td>Wiener</td><td class="numeric positive">+0.0608</td><td class="numeric positive">+0.0043</td><td class="numeric positive">+0.1420</td><td class="numeric positive">+0.0117</td></tr>
+            <tr data-strategy="fixed"><td>Fixed</td><td>EDSR</td><td>RL</td><td class="numeric positive">+0.0161</td><td class="numeric positive">+0.0132</td><td class="numeric positive">+0.0075</td><td class="numeric positive">+0.0103</td></tr>
+            <tr data-strategy="fixed"><td>Fixed</td><td>EDSR</td><td>BM3D</td><td class="numeric negative">−0.1128</td><td class="numeric positive">+0.0002</td><td class="numeric negative">−0.1607</td><td class="numeric positive">+0.0116</td></tr>
+            <tr data-strategy="learnable"><td>Learnable</td><td>SRCNN</td><td>Wiener</td><td class="numeric positive">+0.2557</td><td class="numeric positive">+0.0017</td><td class="numeric positive">+0.0974</td><td class="numeric negative">−0.0032</td></tr>
+            <tr data-strategy="learnable"><td>Learnable</td><td>SRCNN</td><td>RL</td><td class="numeric positive">+0.2425</td><td class="numeric positive">+0.0005</td><td class="numeric negative">−0.4331</td><td class="numeric negative">−0.0101</td></tr>
+            <tr data-strategy="learnable"><td>Learnable</td><td>EDSR</td><td>Wiener</td><td class="numeric positive">+0.1610</td><td class="numeric positive">+0.0132</td><td class="numeric positive">+0.2347</td><td class="numeric positive">+0.0200</td></tr>
+            <tr data-strategy="learnable"><td>Learnable</td><td>EDSR</td><td>RL</td><td class="numeric positive">+0.0608</td><td class="numeric positive">+0.0043</td><td class="numeric positive">+0.2468</td><td class="numeric positive">+0.0228</td></tr>
+          </tbody></table></div>
+        </div>
+        <figure class="figure-frame boxplot"><img loading="lazy" src="assets/psnr-boxplot.png" alt="Box plots of reported PSNR changes across fixed and learnable configurations at x2 and x4"><figcaption class="fig-note"><strong>Configuration-level summary:</strong> The boxes summarize PSNR changes <em>across backbone–prior configurations</em> (n = 6 for fixed, n = 4 for learnable per scale), not across individual images. This is descriptive, not an uncertainty analysis.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="images" class="section tint">
+      <div class="container">
+        <div class="section-head"><div class="eyebrow">04 / Qualitative examples</div><h2>What the restoration choices look like on microscopy images</h2><p>Examples extracted from the final manuscript's comparative figure. Open any image to inspect it at full resolution. These are representative visuals, not additional evaluation experiments.</p></div>
+        <div class="gallery">
+          <article class="gallery-card"><div class="gallery-pair"><a href="assets/qual-rl-pre-a.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-rl-pre-a.png" alt="Original LR example from the paper, Figure 3a"></a><a href="assets/qual-rl-pre-b.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-rl-pre-b.png" alt="Richardson-Lucy preprocessing example from the paper, Figure 3b"></a></div><h3>01 · Richardson–Lucy restoration</h3><p>Figure 3(a–b) · Classical RL preprocessing prior to training.</p></article>
+          <article class="gallery-card"><div class="gallery-pair"><a href="assets/qual-wiener-a.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-wiener-a.png" alt="LR image for Wiener preprocessing comparison, Figure 3c"></a><a href="assets/qual-wiener-b.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-wiener-b.png" alt="Wiener restoration example, Figure 3d"></a></div><h3>02 · Wiener preprocessing</h3><p>Figure 3(c–d) · Comparison illustrating Wiener as a preprocessing step.</p></article>
+          <article class="gallery-card"><div class="gallery-pair"><a href="assets/qual-srcnn-rl-a.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-srcnn-rl-a.png" alt="SRCNN baseline reconstruction, Figure 3e"></a><a href="assets/qual-srcnn-rl-b.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-srcnn-rl-b.png" alt="SRCNN after RL preprocessing, Figure 3f"></a></div><h3>03 · Fixed RL with SRCNN</h3><p>Figure 3(e–f) · Prior to SRCNN-based reconstruction.</p></article>
+          <article class="gallery-card"><div class="gallery-pair"><a href="assets/qual-edsr-rl-a.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-edsr-rl-a.png" alt="EDSR baseline reconstruction, Figure 3g"></a><a href="assets/qual-edsr-rl-b.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/qual-edsr-rl-b.png" alt="EDSR with learnable RL, Figure 3h"></a></div><h3>04 · Learnable RL with EDSR</h3><p>Figure 3(g–h) · RL integrated as a learnable hybrid component.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="discussion" class="section">
+      <div class="container">
+        <div class="section-head"><div class="eyebrow">05 / Interpretation</div><h2>The key lesson is selective integration—not a blanket rejection of physics</h2><p>The results complicate the intuition that a physically motivated restoration block must improve a data-driven SR model.</p></div>
+        <div class="insights">
+          <article class="insight"><div class="icon">↗ / ↘</div><h3>Priors can help or hurt</h3><p>Fixed RL benefits SRCNN at ×2, while fixed BM3D reduces its performance at ×4. The chosen restoration assumptions matter.</p></article>
+          <article class="insight"><div class="icon">≠</div><h3>Architecture matters</h3><p>At ×4, learnable RL has opposite PSNR outcomes for SRCNN and EDSR, emphasizing the interaction with feature representation and upsampling design.</p></article>
+          <article class="insight"><div class="icon">≈</div><h3>Metrics can disagree</h3><p>Some settings increase SSIM while decreasing PSNR, so a single scalar cannot fully characterize reconstruction behavior.</p></article>
+        </div>
+        <div class="limitations"><h3>What this study does—and does not—establish</h3><p>These results are confined to the SR-CACO-2 confocal fluorescence dataset, two SR backbones, the selected restoration operators, and PSNR/SSIM plus visual assessment. They do not establish cross-modality generalization or statistical significance across repeated independent training runs. Future work should test more architectures, datasets, gradient-sensitive metrics and independently replicated experiments.</p></div>
+      </div>
+    </section>
+
+    <section id="resources" class="section tint">
+      <div class="container">
+        <div class="section-head"><div class="eyebrow">06 / Paper, code &amp; updates</div><h2>Everything in one place</h2><p>This page is designed as the permanent reference destination for the poster QR code. Add the final DOI and arXiv identifier here when they become available—without changing the QR code.</p></div>
+        <div class="resource-grid">
+          <article class="card resource"><span class="resource-type">Full manuscript</span><h3>Read the paper</h3><p>Author-supplied ICVGIP 2026 manuscript in PDF format, including the paper's figures, methods and results.</p><a href="paper.pdf" target="_blank" rel="noopener">Open PDF ↗</a></article>
+          <article class="card resource"><span class="resource-type">Source / implementation</span><h3>Code repository</h3><p>Repository URL listed in the manuscript. Link can be changed to a dedicated paper repository when published.</p><a id="code-resource-link" href="https://github.com/hintonresearchlab/301_2_Microscopy" target="_blank" rel="noopener">Explore on GitHub ↗</a></article>
+          <article class="card resource"><span class="resource-type">Conference listing</span><h3>ICVGIP 2026</h3><p>Official accepted-papers listing · Paper #306 · Poster Session II on Wednesday 23 December 2026.</p><a href="https://icvgip.in/2026/accepted_papers.html#paper-306" target="_blank" rel="noopener">View acceptance listing ↗</a></article>
+          <article class="card resource pending" id="doi-resource"><span class="resource-type">Publication metadata</span><h3>DOI <span id="doi-status">pending</span></h3><p>Official proceedings DOI will be linked here after it is assigned.</p><span id="doi-placeholder" class="small-print">To be added after ACM publication</span><a id="doi-link" href="#" target="_blank" rel="noopener" hidden>Open DOI ↗</a></article>
+          <article class="card resource pending" id="arxiv-resource"><span class="resource-type">Preprint</span><h3>arXiv <span id="arxiv-status">pending</span></h3><p>The arXiv record can be connected here after a preprint is submitted and assigned an identifier.</p><span id="arxiv-placeholder" class="small-print">Identifier not yet provided</span><a id="arxiv-link" href="#" target="_blank" rel="noopener" hidden>Read preprint ↗</a></article>
+          <article class="card resource"><span class="resource-type">Research group</span><h3>Hinton Research Lab</h3><p>Explore related research on microscopy super-resolution, image enhancement and machine learning at Gauhati University.</p><a href="https://hintonresearchlab.github.io/research/" target="_blank" rel="noopener">Visit lab research page ↗</a></article>
+        </div>
+        <div class="citation-card"><div class="citation-header"><h3>Cite this work</h3><button class="copy-btn" type="button" id="copy-cite">Copy BibTeX</button></div><p class="small-print">Provisional accepted-paper citation. Update it with the official DOI, proceedings title, page numbers and publisher metadata when available.</p><pre id="bibtex">@inproceedings{dutta2026rethinking,
+  title     = {Rethinking Classical Priors in Deep
+               Microscopy Super-Resolution:
+               A Hypothesis-Driven Analysis},
+  author    = {Dutta, Debasish and
+               Chetia, Deepjyoti and
+               Kalita, Sanjib Kr.},
+  booktitle = {Indian Conference on Computer Vision,
+               Graphics and Image Processing (ICVGIP)},
+  year      = {2026},
+  note      = {Accepted paper; metadata pending}
+}</pre></div>
+      </div>
+    </section>
+
+    <section id="questions" class="section" style="padding-top:70px; padding-bottom:75px">
+      <div class="container">
+        <div class="section-head"><div class="eyebrow">For readers</div><h2>Quick clarifications</h2></div>
+        <div class="faq-grid">
+          <details><summary>Does this paper propose a new SR architecture?</summary><p>No. Its principal contribution is a controlled, hypothesis-driven empirical comparison of established SR backbones with and without classical prior integration.</p></details>
+          <details><summary>Are the learnable and fixed methods identical?</summary><p>No. Fixed operators process inputs without co-optimizing prior parameters. Learnable Wiener and unrolled RL are differentiable components trained with the SR network.</p></details>
+          <details><summary>Do the box plots show image-to-image variation?</summary><p>No. They summarize reported PSNR changes across experimental configurations (backbone–prior combinations), not distributions of per-image PSNR or independent training runs.</p></details>
+          <details><summary>Will the poster QR code need updating when the DOI arrives?</summary><p>No. Keep the QR code pointing to the stable URL of this page. Update the DOI and arXiv links in this HTML file; the address remains unchanged.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><h2>Research lives beyond the proceedings.</h2><p>A project page for “Rethinking Classical Priors in Deep Microscopy Super-Resolution: A Hypothesis-Driven Analysis.”</p><p>Department of Computer Science · Gauhati University, Guwahati, Assam, India.</p></div>
+        <div><h3 style="color:#fff; margin-bottom:8px">Correspondence &amp; lab</h3><a href="mailto:debasish@gauhati.ac.in">debasish@gauhati.ac.in</a><div class="footer-links"><a href="https://hintonresearchlab.github.io/" target="_blank" rel="noopener">Lab website ↗</a><a href="https://hintonresearchlab.github.io/publication/" target="_blank" rel="noopener">Publications ↗</a><a href="https://icvgip.in/2026/" target="_blank" rel="noopener">ICVGIP 2026 ↗</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Hinton Research Lab · Scientific results reproduced from the accepted manuscript.</span><a class="scroll-top" href="#main">Back to top ↑</a></div>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       UPDATE PUBLICATION LINKS HERE WHEN THE IDs BECOME AVAILABLE.
+       The permanent page URL (and your poster's QR code) stay the same.
+       ============================================================ */
+    const PUBLICATION_LINKS = {
+      code: "https://github.com/hintonresearchlab/301_2_Microscopy",
+      doi: "",     // Example: "10.1145/1234567.1234568" (use REAL assigned DOI)
+      arxiv: ""    // Example: "2612.12345" (use REAL arXiv ID)
+    };
+
+    const data = [
+      { mode:"Fixed", model:"SRCNN", prior:"Wiener", x2:0.1968, x4:0.0366 },
+      { mode:"Fixed", model:"SRCNN", prior:"RL", x2:0.2725, x4:0.0713 },
+      { mode:"Fixed", model:"SRCNN", prior:"BM3D", x2:0.2599, x4:-0.4807 },
+      { mode:"Fixed", model:"EDSR", prior:"Wiener", x2:0.0608, x4:0.1420 },
+      { mode:"Fixed", model:"EDSR", prior:"RL", x2:0.0161, x4:0.0075 },
+      { mode:"Fixed", model:"EDSR", prior:"BM3D", x2:-0.1128, x4:-0.1607 },
+      { mode:"Learnable", model:"SRCNN", prior:"Wiener", x2:0.2557, x4:0.0974 },
+      { mode:"Learnable", model:"SRCNN", prior:"RL", x2:0.2425, x4:-0.4331 },
+      { mode:"Learnable", model:"EDSR", prior:"Wiener", x2:0.1610, x4:0.2347 },
+      { mode:"Learnable", model:"EDSR", prior:"RL", x2:0.0608, x4:0.2468 }
+    ];
+
+    function renderChart(scale) {
+      const el = document.getElementById("delta-chart");
+      const labels = document.createElement("div");
+      labels.className = "chart-axis-labels";
+      labels.innerHTML = '<span>Configuration</span><span class="axis-range"><span>−0.50 dB</span><span>0</span><span>+0.50 dB</span></span><span style="text-align:right">ΔPSNR</span>';
+      el.replaceChildren(labels);
+      data.forEach((row, i) => {
+        const val = row[scale];
+        const r = document.createElement("div");
+        r.className = "delta-row" + (i === 6 ? " break-above" : "");
+        const name = document.createElement("span");
+        name.className = "delta-name";
+        const prefix = i === 0 || i === 6 ? `${row.mode} · ` : "";
+        name.innerHTML = `<small>${prefix}</small>${row.model} / ${row.prior}`;
+        const track = document.createElement("div");
+        track.className = "delta-track";
+        track.setAttribute("title", `${row.mode} ${row.model} ${row.prior} (${scale === "x2" ? "×2" : "×4"}): ${val.toFixed(4)} dB`);
+        const bar = document.createElement("span");
+        bar.className = "delta-bar " + (val >= 0 ? "pos" : "neg");
+        bar.style.width = `${Math.abs(val) * 100}%`; // 0.5 dB occupies 50% of chart width
+        track.append(bar);
+        const number = document.createElement("span");
+        number.className = "delta-val " + (val >= 0 ? "positive" : "negative");
+        number.textContent = (val > 0 ? "+" : val < 0 ? "−" : "") + Math.abs(val).toFixed(4);
+        r.append(name, track, number);
+        el.append(r);
+      });
+      document.querySelectorAll(".scale-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scale === scale)));
+      el.setAttribute("aria-label", `PSNR changes at ${scale === "x2" ? "2x" : "4x"} SR for 10 backbone-prior combinations; exact numbers in table below`);
+    }
+    document.querySelectorAll(".scale-btn").forEach(b => b.addEventListener("click", () => renderChart(b.dataset.scale)));
+    renderChart("x4");
+
+    document.querySelectorAll(".filter-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+        document.querySelectorAll("#result-table tbody tr").forEach(tr => {
+          tr.hidden = mode !== "all" && tr.dataset.strategy !== mode;
+        });
+      });
+    });
+
+    const codeResource = document.getElementById("code-resource-link");
+    if (PUBLICATION_LINKS.code) {
+      codeResource.href = PUBLICATION_LINKS.code;
+      document.querySelector(".hero-actions .btn-outline").href = PUBLICATION_LINKS.code;
+    }
+    if (PUBLICATION_LINKS.doi.trim()) {
+      const doi = PUBLICATION_LINKS.doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
+      document.getElementById("doi-link").href = "https://doi.org/" + encodeURI(doi);
+      document.getElementById("doi-link").hidden = false;
+      document.getElementById("doi-placeholder").hidden = true;
+      document.getElementById("doi-status").textContent = "available";
+      document.getElementById("doi-resource").classList.remove("pending");
+    }
+    if (PUBLICATION_LINKS.arxiv.trim()) {
+      const arxiv = PUBLICATION_LINKS.arxiv.trim().replace(/^https?:\/\/arxiv\.org\/(abs|pdf)\//i, "").replace(/\.pdf$/i, "");
+      document.getElementById("arxiv-link").href = "https://arxiv.org/abs/" + encodeURIComponent(arxiv);
+      document.getElementById("arxiv-link").hidden = false;
+      document.getElementById("arxiv-placeholder").hidden = true;
+      document.getElementById("arxiv-status").textContent = "available";
+      document.getElementById("arxiv-resource").classList.remove("pending");
+    }
+    document.getElementById("copy-cite").addEventListener("click", async () => {
+      const btn = document.getElementById("copy-cite");
+      try {
+        await navigator.clipboard.writeText(document.getElementById("bibtex").textContent.trim());
+        btn.textContent = "Copied ✓";
+      } catch {
+        btn.textContent = "Select text above to copy";
+      }
+      setTimeout(() => { btn.textContent = "Copy BibTeX"; }, 2300);
+    });
+  </script>
+</body>
+</html>
